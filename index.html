@@ -190,6 +190,26 @@
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin: 5px 0;
+    }
+    #discount {
+      width: 105px;
+      text-align: right;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      padding: 4px;
+      font-weight: bold;
+    }
+    .grand-total-line {
+      border-top: 1px solid #224488;
+      padding-top: 8px;
+      color: #0f713d;
+    }
     .footer {
       margin-top: 12px;
       font-size: 15px;
@@ -440,7 +460,15 @@
 
       <div class="totals-container">
         <div class="totals">
-          Total : <span id="grand-total">0.00</span>
+          <div class="total-line">Total: <span>₹ <span id="sub-total">0.00</span></span></div>
+          <div class="total-line">
+            <label for="discount">Discount (₹):</label>
+            <input type="number" id="discount" min="0" step="0.01" value="0"
+              aria-label="Discount amount in rupees" oninput="calc(); saveInvoiceData();"
+              onchange="this.value = getDiscountAmount().toFixed(2); calc(); saveInvoiceData();">
+          </div>
+          <div id="discount-warning" style="display:none; font-size:12px; color:#b42318; max-width:260px;">Discount Total से अधिक नहीं हो सकता; पूरी राशि तक ही छूट लागू होगी।</div>
+          <div class="total-line grand-total-line">Grand Total: <span>₹ <span id="grand-total">0.00</span></span></div>
         </div>
       </div>
 
@@ -495,7 +523,9 @@
         message += (i + 1) + ". " + product + " | Qty: " + qty + " | ₹" + rowTotal + "\n";
       });
 
-      message += "\n*Total: ₹" + total + "*\n";
+      message += "\n*Total: ₹" + document.getElementById('sub-total').textContent + "*\n";
+      message += "*Discount: ₹" + getDiscountAmount().toFixed(2) + "*\n";
+      message += "*Grand Total: ₹" + total + "*\n";
       message += "\n*********Payment Details:*********\n\n";
       message += "*Payment Status:* " + payMode + "\n";
 
@@ -581,7 +611,17 @@
         tr.querySelector('[name="total"]').textContent = total.toFixed(2);
         sum += total;
       });
-      document.getElementById("grand-total").textContent = sum.toFixed(2);
+      document.getElementById("sub-total").textContent = sum.toFixed(2);
+      const discount = getDiscountAmount();
+      document.getElementById("grand-total").textContent = Math.max(0, sum - discount).toFixed(2);
+      document.getElementById("discount-warning").style.display =
+        Number(document.getElementById("discount").value) > sum ? "block" : "none";
+    }
+
+    function getDiscountAmount() {
+      const total = Math.max(0, Number(document.getElementById('sub-total').textContent) || 0);
+      const requested = Number(document.getElementById('discount').value);
+      return Math.min(total, Math.max(0, Number.isFinite(requested) ? requested : 0));
     }
 
     function updatePaymentModeText() {
@@ -647,6 +687,8 @@
         payDate: document.getElementById('pay-date').value || '',
         payMode: document.getElementById('payment-mode-select').value || '',
         signature: document.getElementById('signature-option').value || '',
+        subTotal: document.getElementById('sub-total').textContent || '0',
+        discount: getDiscountAmount().toFixed(2),
         grandTotal: document.getElementById('grand-total').textContent || '0',
         rows: []
       };
@@ -678,6 +720,7 @@
       document.getElementById('inv-date').value = data.invDate || '';
       document.getElementById('inv-no').value = data.invNo || '';
       document.getElementById('pay-date').value = data.payDate || '';
+      document.getElementById('discount').value = data.discount || '0';
       document.getElementById('payment-mode-select').value = data.payMode || 'Pending';
       document.getElementById('signature-option').value = data.signature || '';
       signatureChange();
@@ -796,6 +839,7 @@
       document.getElementById('inv-date').value = data.invDate || '';
       document.getElementById('inv-no').value = data.invNo || '';
       document.getElementById('pay-date').value = data.payDate || '';
+      document.getElementById('discount').value = data.discount || '0';
       document.getElementById('payment-mode-select').value = data.payMode || 'Pending';
 
       document.getElementById('rows').innerHTML = '';
