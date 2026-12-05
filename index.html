@@ -15,12 +15,14 @@
       box-sizing: border-box;
       font-family: Arial, sans-serif;
     }
+    /* ✅ अब page अपने आप बढ़ेगा — कोई clipping नहीं */
     .a4-page {
       display: inline-block;
       width: auto;
       min-width: 340px;
       max-width: 210mm;
-      max-height: 297mm;
+      min-height: 297mm;          /* screen पर A4 जैसा दिखे */
+      /* max-height हटा दिया */
       padding: 20px;
       margin: 30px 0;
       background: white;
@@ -29,7 +31,7 @@
       border: double 4px #224488;
       outline: double 8px #525252;
       box-sizing: border-box;
-      overflow: hidden;
+      /* overflow: hidden हटा दिया */
       z-index: 10;
     }
     .invoice-header-section {
@@ -184,7 +186,7 @@
       border: 2px solid #224488;
       padding: 8px 12px;
       border-radius: 4px;
-      min-width: 180px;
+      min-width: 220px;
       background-color: #fff;
       box-sizing: border-box;
       -webkit-print-color-adjust: exact !important;
@@ -197,7 +199,8 @@
       gap: 18px;
       margin: 5px 0;
     }
-    #discount {
+    #discount,
+    #received {
       width: 105px;
       text-align: right;
       border: 1px solid #aaa;
@@ -209,6 +212,13 @@
       border-top: 1px solid #224488;
       padding-top: 8px;
       color: #0f713d;
+    }
+    .received-line {
+      border-top: 1px dashed #224488;
+      padding-top: 6px;
+    }
+    .balance-line {
+      color: #b42318;
     }
     .footer {
       margin-top: 12px;
@@ -298,42 +308,114 @@
       align-items: center;
     }
     .search-input {
-      width: 220px;
+      width: 200px;
       padding: 10px;
       border: 1px solid #888;
       border-radius: 5px;
       font-size: 15px;
       background: #fff;
     }
+    .invoice-select {
+      width: 200px;
+      padding: 10px;
+      border: 1px solid #888;
+      border-radius: 5px;
+      font-size: 15px;
+      background: #fff;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    .refresh-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      line-height: 1;
+    }
+    .refresh-btn:active { transform: scale(0.95); }
 
+    /* ================= ✅ PRINT + MULTI-PAGE FIX ================= */
     @media print {
+      @page {
+        size: A4;
+        margin: 6mm;
+      }
+
       body, .a4-page {
         box-shadow: none;
         margin: 0;
       }
+
+      /* सिर्फ़ toolbar के controls छिपाएँ */
       .print-btn,
       #add-product-btn,
       .delete-btn,
       .search-input,
       #search-btn,
-      select {
+      #invoice-select,
+      .refresh-btn,
+      #payment-mode-select,
+      #signature-option,
+      .top-tools,
+      .sheet-btn {
         display: none !important;
       }
+
+      /* ✅ Payment Mode का text print में ज़रूर दिखे */
       .payment-mode-text {
-        display: inline !important;
+        display: inline-block !important;
         font-weight: bold;
         font-size: 15px;
+        color: #000 !important;
       }
-      .payment-mode-select {
-        display: none !important;
+
+      /* ✅ Signature (मोहर/लाइन) print में ज़रूर दिखे */
+      #signature-display {
+        display: inline-block !important;
+        max-height: 80px;
+        max-width: 200px;
+        vertical-align: middle;
       }
-      input, select {
+      #signature-display img {
+        display: inline-block !important;
+        max-height: 80px;
+        max-width: 100%;
+      }
+      #signature-display hr {
+        display: block !important;
+        border: 0.5px solid #000 !important;
+        margin: 0 !important;
+        width: 150px !important;
+      }
+
+      /* ✅ Date inputs को native appearance दो — वरना print में खाली दिखते हैं */
+      input[type="date"] {
+        -webkit-appearance: auto !important;
+        -moz-appearance: auto !important;
+        appearance: auto !important;
         border: none !important;
-        -webkit-appearance: none !important;
-        -moz-appearance: none !important;
-        appearance: none !important;
-        box-shadow: none !important;
+        border-bottom: 1px solid #000 !important;
+        background: transparent !important;
+        color: #000 !important;
+        padding: 2px !important;
+        display: inline-block !important;
+        font-size: 15px !important;
       }
+
+      input:not([type="date"]) {
+        border: none !important;
+        background: transparent !important;
+        color: #000 !important;
+      }
+
       .invoice-title {
         background: linear-gradient(90deg, #16a34a, #0f713d) !important;
         color: #fff !important;
@@ -350,29 +432,69 @@
         text-align: center !important;
         user-select: none !important;
       }
+
       table#invoice-table tr th:last-child,
       table#invoice-table tr td:last-child {
         display: none !important;
       }
+
       table thead tr th {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         background-color: #007bff !important;
         color: white !important;
       }
+
+      /* ✅ यहाँ सबसे ज़रूरी बदलाव — content कटेगा नहीं, अगला पेज बनेगा */
       .a4-page {
         border: double 4px #224488 !important;
         outline: double 4px #525252 !important;
         box-sizing: border-box !important;
         width: auto !important;
         min-width: 240px !important;
-        max-width: 210mm !important;
-        max-height: 297mm !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        max-height: none !important;    /* पहले 297mm था — हटाया */
         padding: 10px !important;
         margin: 0 auto !important;
-        display: inline-block !important;
-        overflow: hidden !important;
+        display: block !important;
+        overflow: visible !important;   /* पहले hidden था — हटाया */
+        page-break-inside: auto;
+        break-inside: auto;
       }
+
+      /* Header कभी बीच से न टूटे */
+      .invoice-header-section {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* ✅ हर नए पेज पर table का header दोहराए */
+      #invoice-table thead {
+        display: table-header-group;
+      }
+
+      /* ✅ कोई row बीच से न कटे */
+      #invoice-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* Totals block एक साथ रहे */
+      .totals-container {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* Footer (Payment Mode + Signature + Date) एक साथ रहे, न कटे */
+      .footer {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+      }
+
       .totals-container {
         justify-content: flex-end !important;
         padding-right: 10px !important;
@@ -384,7 +506,7 @@
         padding: 8px 12px !important;
         font-weight: bold !important;
         font-size: 17px !important;
-        min-width: 180px !important;
+        min-width: 220px !important;
         background-color: #fff !important;
         box-sizing: border-box !important;
       }
@@ -397,6 +519,7 @@
         print-color-adjust: exact !important;
       }
     }
+    /* ================= MULTI-PAGE FIX END ================= */
   </style>
 </head>
 <body>
@@ -404,7 +527,17 @@
     <img src="https://lh3.googleusercontent.com/d/1bIanKUOQ-oUhdfk6cocXuHzrFwg9t0Y1=w300" alt="Watermark" class="watermark" id="watermark">
 
     <div class="top-tools">
-      <input type="text" id="search-inv-no" class="search-input" placeholder="Invoice No से बिल खोलें">
+      <input type="text" id="search-inv-no" class="search-input" list="invoice-list"
+             placeholder="Invoice No टाइप करें या चुनें" autocomplete="off">
+      <datalist id="invoice-list"></datalist>
+
+      <select id="invoice-select" class="invoice-select" title="पुराना Invoice चुनें">
+        <option value="">📋 Invoice चुनें</option>
+      </select>
+
+      <button class="refresh-btn" id="refresh-list-btn" type="button"
+              onclick="refreshInvoiceList(true)" title="Google Sheet से ताज़ा लिस्ट लाएं">🔄</button>
+
       <button class="print-btn" id="search-btn" type="button" onclick="searchInvoice()">🔍 Invoice Search</button>
       <button class="print-btn" onclick="printInvoice()">🖨 बिल प्रिंट करें</button>
       <button class="print-btn" onclick="sendWhatsApp()">📲 WhatsApp भेजें</button>
@@ -469,6 +602,16 @@
           </div>
           <div id="discount-warning" style="display:none; font-size:12px; color:#b42318; max-width:260px;">Discount Total से अधिक नहीं हो सकता; पूरी राशि तक ही छूट लागू होगी।</div>
           <div class="total-line grand-total-line">Grand Total: <span>₹ <span id="grand-total">0.00</span></span></div>
+
+          <div class="total-line received-line">
+            <label for="received">Received (₹):</label>
+            <input type="number" id="received" min="0" step="0.01" value="0"
+              aria-label="Amount received from customer in rupees" oninput="calc(); saveInvoiceData();"
+              onchange="this.value = getReceivedAmount().toFixed(2); calc(); saveInvoiceData();">
+          </div>
+          <div id="received-warning" style="display:none; font-size:12px; color:#b42318; max-width:260px;">Received राशि Grand Total से अधिक नहीं हो सकती।</div>
+
+          <div class="total-line balance-line">Balance Due: <span>₹ <span id="balance">0.00</span></span></div>
         </div>
       </div>
 
@@ -500,12 +643,135 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZ8cHk6ldj3WobNDnVbR1460eIl0UyyV8ZuPqh1dTSQwQKqB4NWeRSH0PIbgRER17jMA/exec";
 
+    /* ================= ✅ Google Sheet से Invoice No लिस्ट ================= */
+    const INVOICE_LIST_KEY = 'studio-invoice-list';
+
+    function getLocalInvoiceList() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(INVOICE_LIST_KEY) || '[]');
+        return Array.isArray(raw) ? raw.filter(x => typeof x === 'string' && x.trim()) : [];
+      } catch (e) { return []; }
+    }
+
+    function setLocalInvoiceList(list) {
+      localStorage.setItem(INVOICE_LIST_KEY, JSON.stringify(list));
+    }
+
+    function addInvoiceToList(invNo) {
+      invNo = String(invNo || '').trim();
+      if (!invNo) return;
+      const list = getLocalInvoiceList();
+      if (list.includes(invNo)) return;
+      list.unshift(invNo);
+      setLocalInvoiceList(list);
+      renderInvoiceOptions();
+    }
+
+    function renderInvoiceOptions() {
+      const list = getLocalInvoiceList();
+      const select = document.getElementById('invoice-select');
+      const datalist = document.getElementById('invoice-list');
+      if (!select) return;
+
+      select.innerHTML = '<option value="">📋 Invoice चुनें (' + list.length + ')</option>' +
+        list.map(no => `<option value="${escapeHtml(no)}">${escapeHtml(no)}</option>`).join('');
+
+      if (datalist) {
+        datalist.innerHTML = list.map(no => `<option value="${escapeHtml(no)}"></option>`).join('');
+      }
+    }
+
+    async function refreshInvoiceList(showStatus = false) {
+      const statusBox = document.getElementById("sheet-status");
+      const btn = document.getElementById("refresh-list-btn");
+      if (btn) btn.disabled = true;
+
+      if (showStatus && statusBox) {
+        statusBox.style.color = "#0f713d";
+        statusBox.textContent = "Google Sheet से Invoice लिस्ट लाई जा रही है...";
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?mode=list", { cache: 'no-store' });
+        const text = await res.text();
+
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) { data = null; }
+
+        let arr = [];
+        if (Array.isArray(data)) arr = data;
+        else if (data && typeof data === 'object') {
+          if (Array.isArray(data.invoices)) arr = data.invoices;
+          else if (Array.isArray(data.invoiceNos)) arr = data.invoiceNos;
+          else if (Array.isArray(data.list)) arr = data.list;
+          else if (Array.isArray(data.data)) arr = data.data;
+          else {
+            for (const k in data) {
+              if (Array.isArray(data[k]) && data[k].length) { arr = data[k]; break; }
+            }
+          }
+        }
+
+        if (!arr.length && typeof text === 'string' && text.trim() && !data) {
+          arr = text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        arr = arr.map(x => {
+          if (x && typeof x === 'object') {
+            return String(x.invNo || x.invoiceNo || x.invoice_no || x.no || '').trim();
+          }
+          return String(x || '').trim();
+        }).filter(Boolean);
+
+        if (arr.length) {
+          const local = getLocalInvoiceList();
+          const merged = [...new Set([...arr, ...local])];
+          setLocalInvoiceList(merged);
+          renderInvoiceOptions();
+
+          if (showStatus && statusBox) {
+            statusBox.style.color = "#0f713d";
+            statusBox.textContent = "✅ " + arr.length + " Invoice No Google Sheet से लोड हुए।";
+            setTimeout(() => { statusBox.textContent = ""; }, 3500);
+          }
+        } else if (showStatus && statusBox) {
+          statusBox.style.color = "#b42318";
+          statusBox.textContent = "Sheet से कोई Invoice No नहीं मिला। Apps Script में mode=list जोड़ें।";
+          setTimeout(() => { statusBox.textContent = ""; }, 5000);
+        }
+      } catch (error) {
+        console.error("Invoice list fetch error:", error);
+        if (showStatus && statusBox) {
+          statusBox.style.color = "red";
+          statusBox.textContent = "Sheet से लिस्ट नहीं आई: " + error.message;
+          setTimeout(() => { statusBox.textContent = ""; }, 5000);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function bindInvoiceSelect() {
+      const select = document.getElementById('invoice-select');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const val = this.value;
+        if (!val) return;
+        this.selectedIndex = 0;
+        document.getElementById('search-inv-no').value = val;
+        searchInvoice(val);
+      });
+    }
+    /* =========================================================== */
+
     async function sendWhatsApp() {
       let name = document.getElementById("name").value || "";
       let mobile = document.getElementById("mobile").value || "";
       let date = document.getElementById("inv-date").value || "";
       let invoiceNo = document.getElementById("inv-no").value || "";
       let total = document.getElementById("grand-total").textContent || "0";
+      let received = getReceivedAmount().toFixed(2);
+      let balance = document.getElementById("balance").textContent || "0.00";
       let payMode = document.getElementById("payment-mode-select").value || "Pending";
 
       let message = "***********INVOICE***********\n";
@@ -526,6 +792,8 @@
       message += "\n*Total: ₹" + document.getElementById('sub-total').textContent + "*\n";
       message += "*Discount: ₹" + getDiscountAmount().toFixed(2) + "*\n";
       message += "*Grand Total: ₹" + total + "*\n";
+      message += "*Received: ₹" + received + "*\n";
+      message += "*Balance Due: ₹" + balance + "*\n";
       message += "\n*********Payment Details:*********\n\n";
       message += "*Payment Status:* " + payMode + "\n";
 
@@ -552,16 +820,18 @@
 
         const response = await fetch(SCRIPT_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(data)
         });
 
         await response.text();
 
+        addInvoiceToList(data.invNo);
+
         statusBox.textContent = "Invoice सफलतापूर्वक रिकार्ड में सुरक्षित कर दिया गया।";
         setTimeout(() => { statusBox.textContent = ""; }, 4000);
+
+        refreshInvoiceList(false);
 
         let url = "https://wa.me/91" + phone + "?text=" + encodeURIComponent(message);
         window.open(url, "_blank");
@@ -612,10 +882,27 @@
         sum += total;
       });
       document.getElementById("sub-total").textContent = sum.toFixed(2);
+
       const discount = getDiscountAmount();
-      document.getElementById("grand-total").textContent = Math.max(0, sum - discount).toFixed(2);
+      const grandTotal = Math.max(0, sum - discount);
+      document.getElementById("grand-total").textContent = grandTotal.toFixed(2);
+
       document.getElementById("discount-warning").style.display =
         Number(document.getElementById("discount").value) > sum ? "block" : "none";
+
+      const receivedInput = document.getElementById("received");
+      let receivedRaw = Number(receivedInput.value);
+      if (!Number.isFinite(receivedRaw) || receivedRaw < 0) receivedRaw = 0;
+
+      document.getElementById("received-warning").style.display =
+        receivedRaw > grandTotal ? "block" : "none";
+
+      const received = Math.min(grandTotal, receivedRaw);
+      const balance = Math.max(0, grandTotal - received);
+
+      const balanceEl = document.getElementById("balance");
+      balanceEl.textContent = balance.toFixed(2);
+      balanceEl.parentElement.style.color = balance > 0 ? "#b42318" : "#0f713d";
     }
 
     function getDiscountAmount() {
@@ -624,15 +911,24 @@
       return Math.min(total, Math.max(0, Number.isFinite(requested) ? requested : 0));
     }
 
+    function getReceivedAmount() {
+      const grand = Math.max(0, Number(document.getElementById('grand-total').textContent) || 0);
+      const requested = Number(document.getElementById('received').value);
+      return Math.min(grand, Math.max(0, Number.isFinite(requested) ? requested : 0));
+    }
+
     function updatePaymentModeText() {
       const select = document.getElementById("payment-mode-select");
       const textSpan = document.querySelector(".payment-mode-text");
-      textSpan.textContent = select.value;
+      if (textSpan) {
+        textSpan.textContent = select.value || "Pending";
+      }
       saveInvoiceData();
     }
 
     function printInvoice() {
       updatePaymentModeText();
+      signatureChange();
       window.print();
     }
 
@@ -645,7 +941,7 @@
       } else if (val) {
         display.innerHTML = `<img src="${val}" alt="Mohr" style="max-height: 90px; max-width: 100%;">`;
       } else {
-        display.innerHTML = "";
+        display.innerHTML = '<hr style="border: 0.5px solid #000; margin: 0;">';
       }
       saveInvoiceData();
     }
@@ -690,6 +986,8 @@
         subTotal: document.getElementById('sub-total').textContent || '0',
         discount: getDiscountAmount().toFixed(2),
         grandTotal: document.getElementById('grand-total').textContent || '0',
+        received: getReceivedAmount().toFixed(2),
+        balance: document.getElementById('balance').textContent || '0.00',
         rows: []
       };
 
@@ -721,9 +1019,13 @@
       document.getElementById('inv-no').value = data.invNo || '';
       document.getElementById('pay-date').value = data.payDate || '';
       document.getElementById('discount').value = data.discount || '0';
+      document.getElementById('received').value = data.received || '0';
       document.getElementById('payment-mode-select').value = data.payMode || 'Pending';
       document.getElementById('signature-option').value = data.signature || '';
       signatureChange();
+      updatePaymentModeText();
+
+      if (data.invNo) addInvoiceToList(data.invNo);
 
       document.getElementById('rows').innerHTML = '';
       (data.rows || []).forEach((row) => {
@@ -773,17 +1075,20 @@
       try {
         const response = await fetch(SCRIPT_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(data)
         });
 
         const result = await response.text();
+
+        addInvoiceToList(data.invNo);
+
         statusBox.style.color = "#0f713d";
         statusBox.textContent = "Invoice सफलतापूर्वक रिकार्ड में सुरक्षित कर दिया गया।";
         setTimeout(() => { statusBox.textContent = ""; }, 4000);
         console.log("Sheet response:", result);
+
+        refreshInvoiceList(false);
 
       } catch (error) {
         console.error("Google Sheet Error:", error);
@@ -793,13 +1098,17 @@
       }
     }
 
-    async function searchInvoice() {
-      const invNo = document.getElementById("search-inv-no").value.trim();
+    async function searchInvoice(invNoParam) {
       const statusBox = document.getElementById("sheet-status");
+      const invNo = String(
+        (invNoParam !== undefined && invNoParam !== null && invNoParam !== '')
+          ? invNoParam
+          : (document.getElementById("search-inv-no")?.value || '')
+      ).trim();
 
       if (!invNo) {
         statusBox.style.color = "red";
-        statusBox.textContent = "पहले Invoice No डालें।";
+        statusBox.textContent = "पहले Invoice No डालें या लिस्ट से चुनें।";
         setTimeout(() => { statusBox.textContent = ""; }, 4000);
         return;
       }
@@ -840,7 +1149,10 @@
       document.getElementById('inv-no').value = data.invNo || '';
       document.getElementById('pay-date').value = data.payDate || '';
       document.getElementById('discount').value = data.discount || '0';
+      document.getElementById('received').value = data.received || '0';
       document.getElementById('payment-mode-select').value = data.payMode || 'Pending';
+
+      if (data.invNo) addInvoiceToList(data.invNo);
 
       document.getElementById('rows').innerHTML = '';
       (data.rows || []).forEach((row) => {
@@ -887,6 +1199,20 @@
       adjustWatermarkSize();
       updatePaymentModeText();
       checkEmptyInputs();
+
+      renderInvoiceOptions();
+      bindInvoiceSelect();
+      refreshInvoiceList(false);
+
+      const searchInput = document.getElementById('search-inv-no');
+      if (searchInput) {
+        searchInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            searchInvoice();
+          }
+        });
+      }
 
       document.getElementById('name').addEventListener('input', () => {
         generateInvoiceNo();
